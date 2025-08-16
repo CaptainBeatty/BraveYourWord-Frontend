@@ -1,5 +1,5 @@
 // src/components/RecueilPage.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback  } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from '../services/axios';
 import StoryCard from './StoryCard';
@@ -7,6 +7,7 @@ import Modal from './Modal';
 import NewNouvelleForm from './NewNouvelleForm';
 import { useAuth } from '../services/AuthContext';
 import { useStories } from '../services/StoriesContext';
+import './RecueilPage.css';
 
 function RecueilPage() {
   const { id } = useParams();
@@ -22,13 +23,7 @@ function RecueilPage() {
   const [newDate, setNewDate] = useState('');
   const [showNewModal, setShowNewModal] = useState(false);
 
-  // Charger recueil et nouvelles au montage et à chaque id
-  useEffect(() => {
-    fetchRecueil();
-    fetchNouvelles();
-  }, [id]);
-
-  const fetchRecueil = async () => {
+   const fetchRecueil = useCallback(async () => {
     try {
       const { data } = await axios.get(`/stories/${id}`);
       setRecueil(data);
@@ -42,9 +37,9 @@ function RecueilPage() {
     } catch (err) {
       console.error('Erreur chargement recueil :', err);
     }
-  };
+  }, [id]);
 
-  const fetchNouvelles = async () => {
+  const fetchNouvelles = useCallback(async () => {
     try {
       const { data } = await axios.get('/stories');
       const list = data.filter(
@@ -54,7 +49,12 @@ function RecueilPage() {
     } catch (err) {
       console.error('Erreur chargement nouvelles :', err);
     }
-  };
+  }, [id]);
+
+  useEffect(() => {
+    fetchRecueil();
+    fetchNouvelles();
+  }, [fetchRecueil, fetchNouvelles]);
 
   const saveInfo = async () => {
     try {
@@ -72,9 +72,12 @@ function RecueilPage() {
   };
 
   const confirmAndDelete = async () => {
-    if (!window.confirm(
-      'Supprimer le recueil ? Toutes les nouvelles associées seront aussi supprimées.'
-    )) return;
+    if (
+      !window.confirm(
+        'Supprimer le recueil ? Toutes les nouvelles associées seront aussi supprimées.'
+      )
+    )
+      return;
     try {
       await axios.delete(`/stories?recueil=${id}`);
       await axios.delete(`/stories/${id}`);
@@ -113,48 +116,55 @@ function RecueilPage() {
   const fmtDate = d => (d ? new Date(d).toLocaleDateString() : 'Date inconnue');
 
   return (
-    <div style={styles.container}>
-      <h2>{recueil.title}</h2>
-      <p>Par {recueil.author ? recueil.author.username : 'Anonyme'}</p>
-      <p>Publié le {fmtDate(recueil.publicationDate)}</p>
-      {recueil.description && <p>{recueil.description}</p>}
+    <div className="recueil">
+      <h2 className="recueil__title">{recueil.title}</h2>
+      <div className="recueil__meta">
+        <p className="recueil__author">Par {recueil.author ? recueil.author.username : 'Anonyme'}</p>
+        <p className="recueil__date">Publié le {fmtDate(recueil.publicationDate)}</p>
+      </div>
+
+      {recueil.description && (
+        <p className="recueil__description">{recueil.description}</p>
+      )}
 
       {isAuthor && (
-        <div style={styles.btnRow}>
-          <button style={styles.btn} onClick={() => setEditMode(true)}>Modifier</button>
-          <button style={styles.btn} onClick={confirmAndDelete}>Supprimer</button>
-          <button style={styles.btn} onClick={() => setShowNewModal(true)}>Ajouter une nouvelle</button>
+        <div className="recueil__btnRow">
+          <button className="recueil__btn" onClick={() => setEditMode(true)}>Modifier</button>
+          <button className="recueil__btn" onClick={confirmAndDelete}>Supprimer</button>
+          <button className="recueil__btn" onClick={() => setShowNewModal(true)}>Ajouter une nouvelle</button>
         </div>
       )}
 
       {editMode && (
-        <div style={styles.editBox}>
+        <div className="recueil__editBox">
           <input
-            style={styles.input}
+            className="recueil__input"
             value={newTitle}
             onChange={e => setNewTitle(e.target.value)}
             placeholder="Titre du recueil"
           />
           <textarea
-            style={styles.textarea}
+            className="recueil__textarea"
             value={newDesc}
             onChange={e => setNewDesc(e.target.value)}
             placeholder="Description"
           />
           <input
             type="date"
-            style={styles.input}
+            className="recueil__input"
             value={newDate}
             onChange={e => setNewDate(e.target.value)}
           />
-          <div style={styles.btnRow}>
-            <button style={styles.btn} onClick={saveInfo}>Sauvegarder</button>
-            <button style={styles.btn} onClick={() => setEditMode(false)}>Annuler</button>
+          <div className="recueil__btnRow">
+            <button className="recueil__btn" onClick={saveInfo}>Sauvegarder</button>
+            <button className="recueil__btn" onClick={() => setEditMode(false)}>Annuler</button>
           </div>
         </div>
       )}
 
-      <h3>Nouvelles</h3>
+      <h3 className="recueil__subtitle">Nouvelles</h3>
+
+      <div>
       {nouvelles.length ? (
         nouvelles.map(n => (
           <StoryCard
@@ -167,6 +177,7 @@ function RecueilPage() {
       ) : (
         <p>Aucune nouvelle.</p>
       )}
+      </div>
 
       {showNewModal && (
         <Modal isOpen onClose={() => setShowNewModal(false)}>
@@ -180,14 +191,5 @@ function RecueilPage() {
     </div>
   );
 }
-
-const styles = {
-  container: { padding: '1rem', maxWidth: 800, margin: '2rem auto' },
-  btnRow:    { display: 'flex', gap: '1rem', marginBottom: '1rem' },
-  btn:       { padding: '.5rem 1rem', cursor: 'pointer' },
-  editBox:   { border: '1px solid #ccc', borderRadius: 4, padding: '1rem', marginBottom: '1rem' },
-  input:     { width: '100%', padding: '.5rem', marginBottom: '.5rem' },
-  textarea:  { width: '100%', padding: '.5rem', minHeight: 100, marginBottom: '.5rem' }
-};
 
 export default RecueilPage;
