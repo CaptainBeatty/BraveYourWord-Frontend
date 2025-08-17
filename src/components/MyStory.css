@@ -1,0 +1,110 @@
+.myStory {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  padding: 1rem;
+  max-width: 800px;
+  margin: 2rem auto;
+}
+
+/* Titres & méta */
+.myStory__title { margin: 0 0 0.25rem 0; }
+.myStory__author,
+.myStory__date { margin: 0; line-height: 1.4; }
+
+/* Barre d’actions (like/dislike/comment) */
+.myStory__actions {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.myStory__iconBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+}
+
+/* Zone commentaires */
+.myStory__comments {
+  margin-top: 2rem;
+  border-top: 1px solid #ddd;
+  padding-top: 1rem;
+}
+
+.myStory__commentsList {
+  max-height: 300px;
+  overflow-y: auto;
+  margin-bottom: 1rem;
+}
+
+.myStory__commentItem { margin-bottom: 0.5rem; }
+
+/* Formulaires d’édition */
+.myStory__editBox {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 1rem;
+  margin-top: 1rem;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.myStory__input,
+.myStory__textarea {
+  width: 100%;
+  padding: 0.5rem;
+  margin-bottom: 0.5rem;
+  font: inherit;
+}
+
+.myStory__textarea { min-height: 100px; resize: vertical; }
+.myStory__textarea--tall { height: 200px; }
+
+/* Boutons */
+.myStory__btnRow {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.myStory__btn {
+  padding: 0.5rem 1rem;
+  gap: 1rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #f2f2f2;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.myStory__btn:hover { background: #e9e9e9; }
+.myStory__btn:active { background: #e0e0e0; }
+.myStory__btn--ghost {
+  background: transparent;
+  border: 1px solid #ddd;
+}
+.myStory__authorActions {
+    display: flex;
+    gap: 1rem;
+}
+
+/* Contenu de l’histoire */
+.myStory__content {
+  margin-top: 2rem;
+}
+
+.myStory__content p {
+  white-space: pre-line;      /* conserve les \n saisis et permet le wrapping */
+  overflow-wrap: break-word;  /* coupe les mots très longs */
+}
+/* Sous-titre "Nouvelles" */
+.story__subtitle {
+  margin-top: 0.5rem;
+}

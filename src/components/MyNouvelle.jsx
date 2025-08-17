@@ -265,7 +265,7 @@ function MyNouvelle() {
 
       {/* Inline Comments Section */}
       {showComments && (
-        <div style={{ marginTop: '2rem', borderTop: '1px solid #ddd', paddingTop: '1rem' }}>
+        <div style={{ marginTop: '2rem', borderTop: '1px solid #ddd', padding: '1rem 0' }}>
           <h3>Commentaires ({commentCount})</h3>
           <div style={{ maxHeight: '300px', overflowY: 'auto', marginBottom: '1rem' }}>
             {comments.map(c => (

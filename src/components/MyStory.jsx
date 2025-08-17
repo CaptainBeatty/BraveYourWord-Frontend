@@ -20,6 +20,8 @@ import {
   faComment as faCommentSolid
 } from '@fortawesome/free-solid-svg-icons';
 
+import './MyStory.css';
+
 function MyStory() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -145,42 +147,42 @@ function MyStory() {
   const isAuthor = user?.username === story.author?.username;
 
   return (
-    <div style={{ padding: '1rem', maxWidth: '800px', margin: '2rem auto' }}>
-      <h2>{story.title}</h2>
-      <p>Par {story.author?.username || 'Inconnu'}</p>
-      <p>Publiée le {formatDate(story.publicationDate)}</p>
+    <div className="myStory">
+      <h2 className="myStory__title">{story.title}</h2>
+      <p className="myStory__author">Par {story.author?.username || 'Inconnu'}</p>
+      <p className="myStory__date">Publiée le {formatDate(story.publicationDate)}</p>
 
       {/* Like / Dislike / Comments */}
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-        <button onClick={handleLike} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+      <div className="myStory__actions">
+        <button className="myStory__iconBtn" onClick={handleLike} aria-label="Like">
           <FontAwesomeIcon icon={liked ? faUpSolid : faUpReg} /> {likes}
         </button>
-        <button onClick={handleDislike} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+        <button className="myStory__iconBtn" onClick={handleDislike} aria-label="Dislike">
           <FontAwesomeIcon icon={disliked ? faDownSolid : faDownReg} /> {dislikes}
         </button>
-        <button onClick={handleCommentToggle} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+        <button className="myStory__iconBtn" onClick={handleCommentToggle} aria-label="Commentaires">
           <FontAwesomeIcon icon={showComments ? faCommentSolid : faCommentReg} /> {commentCount}
         </button>
       </div>
 
       {/* Inline Comments Section */}
       {showComments && (
-        <div style={{ marginTop: '2rem', borderTop: '1px solid #ddd', paddingTop: '1rem' }}>
+        <div className="myStory__comments">
           <h3>Commentaires ({commentCount})</h3>
-          <div style={{ maxHeight: '300px', overflowY: 'auto', marginBottom: '1rem' }}>
+          <div className="myStory__commentsList">
             {comments.map(c => (
-              <div key={c._id} style={{ marginBottom: '0.5rem' }}>
+              <div key={c._id} className="myStory__commentItem">
                 <strong>{c.userId.username}</strong> : {c.content}
               </div>
             ))}
           </div>
           <textarea
+            className="myStory__textarea"
             value={newComment}
             onChange={e => setNewComment(e.target.value)}
             placeholder="Écrire un commentaire"
-            style={{ width: '100%', marginBottom: '0.5rem' }}
           />
-          <button onClick={handleCommentSubmit}>Envoyer</button>
+          <button className="myStory__btn" onClick={handleCommentSubmit}>Envoyer</button>
         </div>
       )}
 
@@ -193,47 +195,77 @@ function MyStory() {
 
       {/* Author Edit Controls */}
       {isAuthor && (
-        <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem' }}>
-          <button onClick={() => setIsEditingInfo(true)}>Modifier infos</button>
-          <button onClick={() => setIsEditingContent(true)}>Écriture</button>
-          <button onClick={handleDelete}>Supprimer</button>
+        <div className="myStory__authorActions">
+          <button className="myStory__btn" onClick={() => setIsEditingInfo(true)}>Modifier infos</button>
+          <button className="myStory__btn" onClick={() => setIsEditingContent(true)}>Écriture</button>
+          <button className="myStory__btn" onClick={handleDelete}>Supprimer</button>
         </div>
       )}
 
       {/* Edit Info Form */}
       {isEditingInfo && (
-        <div style={{ border: '1px solid #ccc', padding: '1rem', marginTop: '1rem' }}>
+        <div className="myStory__editBox">
           <h3>Modifier informations</h3>
-          <input type="text" value={newTitle} onChange={e => setNewTitle(e.target.value)} style={{ width: '100%', marginBottom: '0.5rem' }} />
-          <input type="date" value={newPubDate} onChange={e => setNewPubDate(e.target.value)} style={{ width: '100%', marginBottom: '0.5rem' }} />
-          <textarea value={newDescription} onChange={e => setNewDescription(e.target.value)} style={{ width: '100%', marginBottom: '0.5rem' }} />
-          <button onClick={async () => {
-            await axios.put(`/stories/${id}`, { title: newTitle, publicationDate: newPubDate, description: newDescription });
-            setIsEditingInfo(false);
-          }}>Sauvegarder</button>
-          <button onClick={() => setIsEditingInfo(false)} style={{ marginLeft: '0.5rem' }}></button>
+          <input
+            className="myStory__input"
+            type="text"
+            value={newTitle}
+            onChange={e => setNewTitle(e.target.value)}
+            placeholder="Titre"
+          />
+          <input
+            className="myStory__input"
+            type="date"
+            value={newPubDate}
+            onChange={e => setNewPubDate(e.target.value)}
+          />
+          <textarea
+            className="myStory__textarea"
+            value={newDescription}
+            onChange={e => setNewDescription(e.target.value)}
+            placeholder="Description"
+          />
+          <div className="myStory__btnRow">
+            <button className="myStory__btn" onClick={async () => {
+              await axios.put(`/stories/${id}`, { title: newTitle, publicationDate: newPubDate, description: newDescription });
+              setIsEditingInfo(false);
+            }}>Sauvegarder</button>
+            <button className="myStory__btn myStory__btn--ghost" onClick={() => setIsEditingInfo(false)}>Annuler</button>
+          </div>
         </div>
       )}
 
       {/* Edit Content Form */}
       {isEditingContent && (
-        <div style={{ border: '1px solid #ccc', padding: '1rem', marginTop: '1rem' }}>
+        <div className="myStory__editBox">
           <h3>Mode écriture</h3>
-          <textarea value={content} onChange={e => setContent(e.target.value)} style={{ width: '100%', height: '200px', marginBottom: '0.5rem' }} />
-          <button onClick={async () => {
-            await axios.put(`/stories/${id}`, { title: story.title, content });
-            setIsEditingContent(false);
-          }}>Sauvegarder</button>
-          <button onClick={() => setIsEditingContent(false)} style={{ marginLeft: '0.5rem' }}></button>
+          <textarea
+            className="myStory__textarea myStory__textarea--tall"
+            value={content}
+            onChange={e => setContent(e.target.value)}
+            placeholder="Contenu…"
+          />
+          <div className="myStory__btnRow">
+            <button className="myStory__btn" onClick={async () => {
+              await axios.put(`/stories/${id}`, { title: story.title, content });
+              setIsEditingContent(false);
+            }}>Sauvegarder</button>
+            <button className="myStory__btn myStory__btn--ghost" onClick={() => setIsEditingContent(false)}>Annuler</button>
+          </div>
         </div>
       )}
-
+  <   h3 className="story__subtitle">Story</h3>
       {/* Story Content Display */}
       {!isEditingContent && (
-        <div style={{ marginTop: '2rem' }}><p>{content || "Aucun contenu."}</p></div>
+        <div className="myStory__content">
+          <p>{content || "Aucun contenu."}</p>
+        </div>
       )}
+      
     </div>
+    
   );
+  
 }
 
 export default MyStory;

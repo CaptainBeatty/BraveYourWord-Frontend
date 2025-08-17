@@ -180,14 +180,15 @@ function RecueilPage() {
       </div>
 
       {showNewModal && (
-        <Modal isOpen onClose={() => setShowNewModal(false)}>
-          <NewNouvelleForm
-            recueilId={id}
-            onNouvelleCreated={handleNouvelleCreated}
-            onClose={() => setShowNewModal(false)}
-          />
-        </Modal>
-      )}
+    <Modal isOpen onClose={() => setShowNewModal(false)}>
+      <NewNouvelleForm
+        recueilId={id}
+        onNouvelleCreated={handleNouvelleCreated}
+        onClose={() => setShowNewModal(false)}
+      />
+    </Modal>
+)}
+
     </div>
   );
 }
