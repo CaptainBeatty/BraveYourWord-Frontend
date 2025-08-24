@@ -21,6 +21,8 @@ import {
   faThumbsDown as faDownSolid,
   faComment as faCommentSolid
 } from '@fortawesome/free-solid-svg-icons';
+import { Editor } from '@tinymce/tinymce-react';
+
 
 function MyNouvelle() {
   const { id } = useParams();
@@ -234,14 +236,35 @@ function MyNouvelle() {
       {isEditingContent && (
         <div style={{ border: '1px solid #ccc', padding: '1rem', marginBottom: '1rem' }}>
           <h3>Mode Écriture</h3>
-          <textarea value={content} onChange={e => setContent(e.target.value)} style={{ width: '100%', height: '200px' }} />
+          <Editor
+  apiKey={process.env.REACT_APP_TINYMCE_API_KEY}
+  value={content}
+  onEditorChange={setContent}
+  init={{
+    menubar: false,
+    plugins: 'lists link',             // ajoute 'image' si tu veux insérer des images
+    toolbar: 'undo redo | bold italic underline | bullist numlist | link | removeformat',
+    height: 300,
+    paste_data_images: false,
+  }}
+/>
+
           <button onClick={handleSaveContent} style={{ marginRight: '0.5rem' }}>Sauvegarder</button>
           <button onClick={() => setIsEditingContent(false)}>Annuler</button>
         </div>
       )}
 
       {/* Story Content Display */}
-      {!isEditingContent && <div><p>{content || "Aucun contenu."}</p></div>}
+      {!isEditingContent && (
+  <div>
+    {content?.trim()
+      ? (content.includes('<')
+          ? <div dangerouslySetInnerHTML={{ __html: content }} />
+          : <p>{content}</p>)
+      : <p>Aucun contenu.</p>}
+  </div>
+)}
+
       
       {/* Recueil Select */}
       {showRecueilSelect && (

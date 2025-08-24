@@ -6,21 +6,21 @@ import { useAuth } from '../services/AuthContext';
 import { useStories } from '../services/StoriesContext';
 import Modal from './Modal';
 import Login from './Login';
-
+import './MyStory.css';
 import { vote } from '../services/likeService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faThumbsUp as faUpReg,
   faThumbsDown as faDownReg,
-  faComment as faCommentReg
+  faComment as faCommentReg,
 } from '@fortawesome/free-regular-svg-icons';
 import {
   faThumbsUp as faUpSolid,
   faThumbsDown as faDownSolid,
-  faComment as faCommentSolid
+  faComment as faCommentSolid,
 } from '@fortawesome/free-solid-svg-icons';
 
-import './MyStory.css';
+import { Editor } from '@tinymce/tinymce-react';
 
 function MyStory() {
   const { id } = useParams();
@@ -62,7 +62,7 @@ function MyStory() {
         setNewPubDate(
           s.publicationDate
             ? new Date(s.publicationDate).toISOString().split('T')[0]
-            : ''
+            : '',
         );
         setLikes(s.likes || 0);
         setDislikes(s.dislikes || 0);
@@ -91,7 +91,7 @@ function MyStory() {
     const res = await vote('stories', id, 'like');
     setLikes(res.likes);
     setDislikes(res.dislikes);
-    setLiked(v => !v);
+    setLiked((v) => !v);
     setDisliked(false);
   };
 
@@ -103,7 +103,7 @@ function MyStory() {
     const res = await vote('stories', id, 'dislike');
     setLikes(res.likes);
     setDislikes(res.dislikes);
-    setDisliked(v => !v);
+    setDisliked((v) => !v);
     setLiked(false);
   };
 
@@ -111,7 +111,7 @@ function MyStory() {
     if (!user) {
       setShowLoginModal(true);
     } else {
-      setShowComments(v => !v);
+      setShowComments((v) => !v);
     }
   };
 
@@ -122,9 +122,12 @@ function MyStory() {
     }
     if (!newComment.trim()) return;
     try {
-      const { data: newC } = await axios.post('/comments', { storyId: id, content: newComment });
-      setComments(prev => [...prev, newC]);
-      setCommentCount(prev => prev + 1);
+      const { data: newC } = await axios.post('/comments', {
+        storyId: id,
+        content: newComment,
+      });
+      setComments((prev) => [...prev, newC]);
+      setCommentCount((prev) => prev + 1);
       setNewComment('');
     } catch (err) {
       console.error(err);
@@ -143,25 +146,44 @@ function MyStory() {
 
   if (!story) return <p>Chargement...</p>;
 
-  const formatDate = d => (d ? new Date(d).toLocaleDateString() : 'Date inconnue');
+  const formatDate = (d) =>
+    d ? new Date(d).toLocaleDateString() : 'Date inconnue';
   const isAuthor = user?.username === story.author?.username;
 
   return (
     <div className="myStory">
       <h2 className="myStory__title">{story.title}</h2>
-      <p className="myStory__author">Par {story.author?.username || 'Inconnu'}</p>
-      <p className="myStory__date">Publiée le {formatDate(story.publicationDate)}</p>
+      <p className="myStory__author">
+        Par {story.author?.username || 'Inconnu'}
+      </p>
+      <p className="myStory__date">
+        Publiée le {formatDate(story.publicationDate)}
+      </p>
 
       {/* Like / Dislike / Comments */}
       <div className="myStory__actions">
-        <button className="myStory__iconBtn" onClick={handleLike} aria-label="Like">
+        <button
+          className="myStory__iconBtn"
+          onClick={handleLike}
+          aria-label="Like"
+        >
           <FontAwesomeIcon icon={liked ? faUpSolid : faUpReg} /> {likes}
         </button>
-        <button className="myStory__iconBtn" onClick={handleDislike} aria-label="Dislike">
-          <FontAwesomeIcon icon={disliked ? faDownSolid : faDownReg} /> {dislikes}
+        <button
+          className="myStory__iconBtn"
+          onClick={handleDislike}
+          aria-label="Dislike"
+        >
+          <FontAwesomeIcon icon={disliked ? faDownSolid : faDownReg} />{' '}
+          {dislikes}
         </button>
-        <button className="myStory__iconBtn" onClick={handleCommentToggle} aria-label="Commentaires">
-          <FontAwesomeIcon icon={showComments ? faCommentSolid : faCommentReg} /> {commentCount}
+        <button
+          className="myStory__iconBtn"
+          onClick={handleCommentToggle}
+          aria-label="Commentaires"
+        >
+          <FontAwesomeIcon icon={showComments ? faCommentSolid : faCommentReg} />{' '}
+          {commentCount}
         </button>
       </div>
 
@@ -170,7 +192,7 @@ function MyStory() {
         <div className="myStory__comments">
           <h3>Commentaires ({commentCount})</h3>
           <div className="myStory__commentsList">
-            {comments.map(c => (
+            {comments.map((c) => (
               <div key={c._id} className="myStory__commentItem">
                 <strong>{c.userId.username}</strong> : {c.content}
               </div>
@@ -179,10 +201,12 @@ function MyStory() {
           <textarea
             className="myStory__textarea"
             value={newComment}
-            onChange={e => setNewComment(e.target.value)}
+            onChange={(e) => setNewComment(e.target.value)}
             placeholder="Écrire un commentaire"
           />
-          <button className="myStory__btn" onClick={handleCommentSubmit}>Envoyer</button>
+          <button className="myStory__btn" onClick={handleCommentSubmit}>
+            Envoyer
+          </button>
         </div>
       )}
 
@@ -196,9 +220,21 @@ function MyStory() {
       {/* Author Edit Controls */}
       {isAuthor && (
         <div className="myStory__authorActions">
-          <button className="myStory__btn" onClick={() => setIsEditingInfo(true)}>Modifier infos</button>
-          <button className="myStory__btn" onClick={() => setIsEditingContent(true)}>Écriture</button>
-          <button className="myStory__btn" onClick={handleDelete}>Supprimer</button>
+          <button
+            className="myStory__btn"
+            onClick={() => setIsEditingInfo(true)}
+          >
+            Modifier infos
+          </button>
+          <button
+            className="myStory__btn"
+            onClick={() => setIsEditingContent(true)}
+          >
+            Écriture
+          </button>
+          <button className="myStory__btn" onClick={handleDelete}>
+            Supprimer
+          </button>
         </div>
       )}
 
@@ -210,62 +246,104 @@ function MyStory() {
             className="myStory__input"
             type="text"
             value={newTitle}
-            onChange={e => setNewTitle(e.target.value)}
+            onChange={(e) => setNewTitle(e.target.value)}
             placeholder="Titre"
           />
           <input
             className="myStory__input"
             type="date"
             value={newPubDate}
-            onChange={e => setNewPubDate(e.target.value)}
+            onChange={(e) => setNewPubDate(e.target.value)}
           />
           <textarea
             className="myStory__textarea"
             value={newDescription}
-            onChange={e => setNewDescription(e.target.value)}
+            onChange={(e) => setNewDescription(e.target.value)}
             placeholder="Description"
           />
           <div className="myStory__btnRow">
-            <button className="myStory__btn" onClick={async () => {
-              await axios.put(`/stories/${id}`, { title: newTitle, publicationDate: newPubDate, description: newDescription });
-              setIsEditingInfo(false);
-            }}>Sauvegarder</button>
-            <button className="myStory__btn myStory__btn--ghost" onClick={() => setIsEditingInfo(false)}>Annuler</button>
+            <button
+              className="myStory__btn"
+              onClick={async () => {
+                await axios.put(`/stories/${id}`, {
+                  title: newTitle,
+                  publicationDate: newPubDate,
+                  description: newDescription,
+                });
+                setIsEditingInfo(false);
+              }}
+            >
+              Sauvegarder
+            </button>
+            <button
+              className="myStory__btn myStory__btn--ghost"
+              onClick={() => setIsEditingInfo(false)}
+            >
+              Annuler
+            </button>
           </div>
         </div>
       )}
-
+          <h3 className="story__subtitle">Story</h3>
       {/* Edit Content Form */}
       {isEditingContent && (
         <div className="myStory__editBox">
           <h3>Mode écriture</h3>
-          <textarea
-            className="myStory__textarea myStory__textarea--tall"
+          <Editor
+            apiKey={process.env.REACT_APP_TINYMCE_API_KEY}
             value={content}
-            onChange={e => setContent(e.target.value)}
-            placeholder="Contenu…"
+            onEditorChange={setContent}
+            init={{
+              menubar: false,
+              plugins: 'lists link',
+              toolbar:
+                'undo redo | bold italic underline | bullist numlist | link | removeformat',
+              height: 300,
+              paste_data_images: false,
+            }}
           />
+
           <div className="myStory__btnRow">
-            <button className="myStory__btn" onClick={async () => {
-              await axios.put(`/stories/${id}`, { title: story.title, content });
-              setIsEditingContent(false);
-            }}>Sauvegarder</button>
-            <button className="myStory__btn myStory__btn--ghost" onClick={() => setIsEditingContent(false)}>Annuler</button>
+            <button
+              className="myStory__btn"
+              onClick={async () => {
+                await axios.put(`/stories/${id}`, {
+                  title: story.title,
+                  content,
+                });
+                setIsEditingContent(false);
+              }}
+            >
+              Sauvegarder
+            </button>
+            <button
+              className="myStory__btn myStory__btn--ghost"
+              onClick={() => setIsEditingContent(false)}
+            >
+              Annuler
+            </button>
           </div>
         </div>
       )}
-  <   h3 className="story__subtitle">Story</h3>
+
+      
+
       {/* Story Content Display */}
       {!isEditingContent && (
         <div className="myStory__content">
-          <p>{content || "Aucun contenu."}</p>
+          {content?.trim() ? (
+            content.includes('<') ? (
+              <div dangerouslySetInnerHTML={{ __html: content }} />
+            ) : (
+              <p>{content}</p>
+            )
+          ) : (
+            <p>Aucun contenu.</p>
+          )}
         </div>
       )}
-      
     </div>
-    
   );
-  
 }
 
 export default MyStory;
