@@ -14,6 +14,7 @@ import Modal from "./components/Modal";
 import { StoriesProvider, useStories } from './services/StoriesContext';
 import MyNouvelle from "./components/MyNouvelle";
 import NewRecueilForm from "./components/NewRecueilForm";
+import ResetPassword from "./components/ResetPassword";
 
 
 
@@ -35,6 +36,7 @@ function AppContent({ activeModal, setActiveModal }) {
         <Route path="/mystory/:id" element={<MyStory />} />
         <Route path="/recueil/:id" element={<RecueilPage />} />
         <Route path="/mynouvelle/:id" element={<MyNouvelle />} />  {/* Nouvelle route */}
+        <Route path="/reset-password" element={<ResetPassword />} />
 
       </Routes>
       <Modal isOpen={activeModal === "login"} onClose={() => setActiveModal(null)}>
