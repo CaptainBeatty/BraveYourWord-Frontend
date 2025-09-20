@@ -17,6 +17,7 @@ import MyNouvelle from "./components/MyNouvelle";
 import NewRecueilForm from "./components/NewRecueilForm";
 import Donate from "./components/Donate"; // <-- nouveau composant
 import AboutPage from "./components/AboutPage";
+import ResetPassword from "./components/ResetPassword";
 
 
 
@@ -39,6 +40,7 @@ function AppContent({ activeModal, setActiveModal }) {
         <Route path="/mystory/:id" element={<MyStory />} />
         <Route path="/recueil/:id" element={<RecueilPage />} />
         <Route path="/mynouvelle/:id" element={<MyNouvelle />} />  {/* Nouvelle route */}
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
         <Route path="/donate" element={<Donate />} />
         <Route path="/about" element={<AboutPage />} />
       </Routes>
