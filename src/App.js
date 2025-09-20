@@ -6,6 +6,7 @@ import Footer from './components/Footer';
 import Main from "./components/Main";
 import Register from "./components/Register";
 import Login from "./components/Login";
+import ForgotPassword from "./components/ForgotPassword";
 import NewStoryForm from "./components/NewStoryForm";
 import MyStory from "./components/MyStory";
 import RecueilPage from "./components/RecueilPage"; // Nouvelle page
@@ -14,6 +15,8 @@ import Modal from "./components/Modal";
 import { StoriesProvider, useStories } from './services/StoriesContext';
 import MyNouvelle from "./components/MyNouvelle";
 import NewRecueilForm from "./components/NewRecueilForm";
+import Donate from "./components/Donate"; // <-- nouveau composant
+import AboutPage from "./components/AboutPage";
 
 
 
@@ -32,10 +35,12 @@ function AppContent({ activeModal, setActiveModal }) {
         <Route path="/" element={<Main />} />
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/mystory/:id" element={<MyStory />} />
         <Route path="/recueil/:id" element={<RecueilPage />} />
         <Route path="/mynouvelle/:id" element={<MyNouvelle />} />  {/* Nouvelle route */}
-
+        <Route path="/donate" element={<Donate />} />
+        <Route path="/about" element={<AboutPage />} />
       </Routes>
       <Modal isOpen={activeModal === "login"} onClose={() => setActiveModal(null)}>
         <Login onClose={() => setActiveModal(null)} />

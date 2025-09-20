@@ -1,31 +1,54 @@
-footer {
-  background-color: #f2f2f2;
-  padding: 20px;
-  text-align: center;
+html { scroll-behavior: smooth; }  /* ✅ glide doux pour les ancres */
 
-  /* passez en fixed pour coller toujours en bas */
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+
+:root {
+  --footer-h: 64px;
+  --footer-bg: #f7f7f8;
+  --footer-border: #e8e8ea;
 }
 
-  
-  footer nav ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  
-  footer nav ul li {
-    display: inline-block;
-    margin-right: 10px;
-  }
-  
-  footer nav ul li a {
-    text-decoration: none;
-    font-weight: bold;
-    color: black;
-    font-style: italic;
-  }
-  
+/* colle le footer en bas, centré */
+.footer {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: var(--footer-h);
+  background: var(--footer-bg);
+  border-top: 1px solid var(--footer-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+/* liens en ligne, centrés, avec un petit gap ; wrap si écran étroit */
+.footer-nav {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+}
+
+/* “boutons” noirs */
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 9999px;
+  background: #000;          /* noir demandé */
+  color: #fff;               /* texte blanc pour contraste */
+  text-decoration: none;
+  font-weight: 600;
+  line-height: 1;
+  transition: transform .06s ease, opacity .2s ease, box-shadow .2s ease;
+  box-shadow: 0 3px 10px rgba(0,0,0,.12);
+}
+
+.footer-link:hover { opacity: .9; }
+.footer-link:active { transform: translateY(1px); }
+.footer-link:focus { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* évite que le contenu soit masqué par le footer fixé */
+body { padding-bottom: var(--footer-h); }

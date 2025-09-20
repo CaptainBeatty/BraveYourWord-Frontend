@@ -91,6 +91,7 @@ const styles = {
     padding: '0.5rem',
     display: 'flex',
     flexDirection: 'column',
+    zIndex: 10
   },
   link: {
     textDecoration: 'none',

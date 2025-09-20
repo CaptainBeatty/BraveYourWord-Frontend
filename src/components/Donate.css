@@ -1,0 +1,62 @@
+/* src/components/Donate.css */
+
+.donate-page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  text-align: center; /* centre globalement tout */
+}
+
+.donate-page h1 {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+
+.donate-page p {
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
+}
+
+/* Sélecteur de montants */
+.amount-selector {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;   /* 🔑 centre horizontalement */
+  align-items: center;       /* 🔑 aligne verticalement les boutons + input */
+  gap: 0.75rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.amount-selector button {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #ccc;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.amount-selector button:hover {
+  background: #f0f0f0;
+}
+
+.amount-selector button.active {
+  border: 2px solid #0070ba; /* bleu PayPal */
+  font-weight: 700;
+}
+
+.amount-selector input {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid #ccc;
+  width: 120px;
+  text-align: center;
+}
+
+/* Conteneur du bouton PayPal */
+#paypal-button-container {
+  display: flex;
+  justify-content: center; /* 🔑 centre le bouton PayPal */
+  margin-top: 1rem;
+}
