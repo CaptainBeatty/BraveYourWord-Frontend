@@ -1,56 +1,43 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+// src/services/AuthContext.jsx
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import api from '../services/axios'; // import statique
+// ^ Assure-toi que axios.js exporte default et withCredentials:true
 
-
-// On exporte notre contexte
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState(null);
+  const [ready, setReady] = useState(false); // utile pour bloquer le rendu avant /auth/me
 
-  // Au démarrage, vérifier par exemple le token dans le localStorage
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    // On relit également la clé "user" si elle existe
-    const userFromStorage = localStorage.getItem('user');
-    
-    if (token) {
-      setIsLoggedIn(true);
-      if (userFromStorage) {
-        // On transforme la chaîne JSON en objet JS
-        setUser(JSON.parse(userFromStorage));
-      }
-    }
+    let mounted = true;
+    api
+      .get('/auth/me')                      // nécessite cookie-parser + middleware JWT côté serveur
+      .then((r) => { if (!mounted) return; setUser(r.data); setIsLoggedIn(true); })
+      .catch(() => { if (!mounted) return; setUser(null); setIsLoggedIn(false); })
+      .finally(() => { if (!mounted) return; setReady(true); });
+    return () => { mounted = false; };
   }, []);
 
-
-  const login = (token, userData) => {
-    // Exemple : on stocke le token et on met isLoggedIn à true
-    console.log('login() appelé avec :', token, userData);
-    localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify(userData));
+  const login = async (email, password) => {
+    const { data } = await api.post('/auth/login', { email, password }); // cookies posés par le serveur
+    setUser({ username: data.username, email: data.email });
     setIsLoggedIn(true);
-    setUser(userData);
   };
 
-  const logout = () => {
-    // Suppression du token et mise à jour de l'état
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+  const logout = async () => {
+    await api.post('/auth/logout');   // clearCookie côté serveur
     setIsLoggedIn(false);
     setUser(null);
   };
 
-  const value = { isLoggedIn, login, logout, user };
-
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  const value = { isLoggedIn, ready, user, setUser, login, logout };
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-// Hook personnalisé pour consommer le AuthContext
 export function useAuth() {
-  return useContext(AuthContext);
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  return ctx;
 }

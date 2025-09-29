@@ -19,8 +19,8 @@ import {
   faThumbsDown as faDownSolid,
   faComment as faCommentSolid,
 } from '@fortawesome/free-solid-svg-icons';
-
 import { Editor } from '@tinymce/tinymce-react';
+import DOMPurify from 'dompurify';
 
 function MyStory() {
   const { id } = useParams();
@@ -162,27 +162,16 @@ function MyStory() {
 
       {/* Like / Dislike / Comments */}
       <div className="myStory__actions">
-        <button
-          className="myStory__iconBtn"
-          onClick={handleLike}
-          aria-label="Like"
-        >
+        <button className="myStory__iconBtn" onClick={handleLike}>
           <FontAwesomeIcon icon={liked ? faUpSolid : faUpReg} /> {likes}
         </button>
-        <button
-          className="myStory__iconBtn"
-          onClick={handleDislike}
-          aria-label="Dislike"
-        >
-          <FontAwesomeIcon icon={disliked ? faDownSolid : faDownReg} />{' '}
-          {dislikes}
+        <button className="myStory__iconBtn" onClick={handleDislike}>
+          <FontAwesomeIcon icon={disliked ? faDownSolid : faDownReg} /> {dislikes}
         </button>
-        <button
-          className="myStory__iconBtn"
-          onClick={handleCommentToggle}
-          aria-label="Commentaires"
-        >
-          <FontAwesomeIcon icon={showComments ? faCommentSolid : faCommentReg} />{' '}
+        <button className="myStory__iconBtn" onClick={handleCommentToggle}>
+          <FontAwesomeIcon
+            icon={showComments ? faCommentSolid : faCommentReg}
+          />{' '}
           {commentCount}
         </button>
       </div>
@@ -284,7 +273,9 @@ function MyStory() {
           </div>
         </div>
       )}
-          <h3 className="story__subtitle">Story</h3>
+
+      <h3 className="story__subtitle">Story</h3>
+
       {/* Edit Content Form */}
       {isEditingContent && (
         <div className="myStory__editBox">
@@ -302,7 +293,6 @@ function MyStory() {
               paste_data_images: false,
             }}
           />
-
           <div className="myStory__btnRow">
             <button
               className="myStory__btn"
@@ -326,14 +316,43 @@ function MyStory() {
         </div>
       )}
 
-      
-
       {/* Story Content Display */}
       {!isEditingContent && (
         <div className="myStory__content">
           {content?.trim() ? (
             content.includes('<') ? (
-              <div dangerouslySetInnerHTML={{ __html: content }} />
+              <div
+                dangerouslySetInnerHTML={{
+                  __html: DOMPurify.sanitize(content, {
+                    FORBID_TAGS: ['script', 'style'],
+                    FORBID_ATTRS: [
+                      'onerror',
+                      'onload',
+                      'onclick',
+                      'onmouseover',
+                      'onfocus',
+                      'onmouseenter',
+                      'onmouseleave',
+                      'onmouseup',
+                      'onmousedown',
+                      'onkeypress',
+                      'onkeydown',
+                      'onkeyup',
+                      'style',
+                    ],
+                    ALLOWED_ATTR: [
+                      'href',
+                      'target',
+                      'rel',
+                      'src',
+                      'alt',
+                      'title',
+                      'class',
+                      'id',
+                    ],
+                  }),
+                }}
+              />
             ) : (
               <p>{content}</p>
             )

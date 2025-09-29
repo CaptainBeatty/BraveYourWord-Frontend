@@ -22,14 +22,16 @@ const AboutPage = () => {
 }, [location.hash]);
 
   const [formData, setFormData] = useState({
-    type: "contact",           // "contact" | "signalement"
-    name: "",
-    email: "",
-    message: "",
-    reportedUrl: "",           // requis si signalement
-    legalReason: "",           // requis si signalement
-    goodFaith: false           // requis si signalement
-  });
+  type: "contact",
+  name: "",
+  email: "",
+  message: "",
+  reportedUrl: "",
+  legalReason: "",
+  goodFaith: false,
+  hp_field: "",       // champ honeypot vide
+  startedAt: Date.now() // pour que l’antiBot te laisse passer
+});
   const [messageSent, setMessageSent] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
