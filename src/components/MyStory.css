@@ -108,3 +108,9 @@
 .story__subtitle {
   margin-top: 0.5rem;
 }
+
+/* s’assure que l’iframe Tiny prend toute la largeur de la box */
+.myStory__editBox .tox-tinymce {
+  width: 100%;
+  max-width: 100%;
+}
